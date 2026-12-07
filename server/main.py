@@ -71,3 +71,12 @@ def create_session(
         completed_at=body.completed_at,
     )
     return {"id": session_id}
+
+
+@app.get("/sessions")
+def list_sessions(
+    x_device_id: Annotated[str, Header(min_length=1, max_length=64)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+):
+    """이 기기의 완료 기록 (최근 순)."""
+    return {"sessions": db.list_sessions(x_device_id, limit)}

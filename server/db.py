@@ -59,3 +59,30 @@ def insert_session(
             ),
         )
         return cur.lastrowid
+
+
+def list_sessions(device_id: str, limit: int) -> list[dict]:
+    """한 기기의 기록을 최근 완료 순으로."""
+    with connect() as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT id, match_time, stiff, pain, total_seconds, completed_at
+            FROM session
+            WHERE device_id = ?
+            ORDER BY completed_at DESC, id DESC
+            LIMIT ?
+            """,
+            (device_id, limit),
+        ).fetchall()
+    return [
+        {
+            "id": r["id"],
+            "match_time": r["match_time"],
+            "stiff": json.loads(r["stiff"]),
+            "pain": json.loads(r["pain"]),
+            "total_seconds": r["total_seconds"],
+            "completed_at": r["completed_at"],
+        }
+        for r in rows
+    ]

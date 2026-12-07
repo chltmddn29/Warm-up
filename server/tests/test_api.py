@@ -152,6 +152,41 @@ def test_create_session_requires_device_id(client):
     assert client.post("/sessions", json=SESSION).status_code == 422
 
 
+def test_list_sessions_returns_own_device_newest_first(client):
+    me = {"X-Device-Id": "device-me"}
+    client.post("/sessions", json=SESSION, headers=me)
+    later = {**SESSION, "stiff": [], "pain": ["waist"], "completed_at": "2026-12-12T18:55"}
+    client.post("/sessions", json=later, headers=me)
+    client.post("/sessions", json=SESSION, headers={"X-Device-Id": "someone-else"})
+
+    sessions = client.get("/sessions", headers=me).json()["sessions"]
+    assert len(sessions) == 2
+    assert sessions[0]["pain"] == ["waist"]
+    assert sessions[0]["completed_at"].startswith("2026-12-12T18:55")
+    assert sessions[1]["stiff"] == ["ankle"]
+    assert sessions[1]["match_time"].startswith("2026-12-11T19:00")
+    assert set(sessions[0]) == {
+        "id",
+        "match_time",
+        "stiff",
+        "pain",
+        "total_seconds",
+        "completed_at",
+    }
+
+
+def test_list_sessions_empty_and_limit(client):
+    me = {"X-Device-Id": "device-new"}
+    assert client.get("/sessions", headers=me).json() == {"sessions": []}
+    for _ in range(3):
+        client.post("/sessions", json=SESSION, headers=me)
+    assert len(client.get("/sessions", params={"limit": 2}, headers=me).json()["sessions"]) == 2
+
+
+def test_list_sessions_requires_device_id(client):
+    assert client.get("/sessions").status_code == 422
+
+
 def test_create_session_validates_body(client):
     headers = {"X-Device-Id": "device-1"}
     bad_area = {**SESSION, "stiff": ["elbow"]}
