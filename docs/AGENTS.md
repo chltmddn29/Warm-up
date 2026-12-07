@@ -81,3 +81,5 @@ flutter run
 ```
 
 시연은 `flutter run --release --dart-define=API_BASE_URL=https://<배포 주소>`로 케이블 없이 한다.
+서버는 Render 무료 플랜에 `render.yaml`로 배포한다 (절차·주의점: [server/README.md](../server/README.md#배포-render)).
+`server/requirements.txt`는 버전을 고정한다. 올릴 때는 pytest를 통과시킨 뒤 바꾼다.

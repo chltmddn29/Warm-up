@@ -142,7 +142,7 @@ server/
 
 - 인증 없음. 기록 구분용 `X-Device-Id` 헤더만 받는다.
 - 엔드포인트와 응답 형식은 노션 "API 명세서"를 따른다. 요약은 [AGENTS.md](AGENTS.md#api) 참고.
-- 배포: Render(또는 Railway), Root Directory `server`, `uvicorn main:app --host 0.0.0.0 --port $PORT`.
+- 배포: Render 무료 플랜, 저장소 루트 `render.yaml`(Blueprint). 절차는 [server/README.md](../server/README.md#배포-render).
 - 무료 플랜 디스크는 재시작 때 초기화되므로 기록은 시연용으로만 본다.
 
 ## 동작 데이터 (`exercises.json`)
