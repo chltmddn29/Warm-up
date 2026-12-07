@@ -23,12 +23,11 @@ Flutter(Android 실기기) + FastAPI. **12/11 시연이 마감**이라 범위를
 ## 범위
 
 만드는 것:
-- 화면 4개: ① 홈 → ② 컨디션 체크 → ③ 루틴 진행 → ④ 완료
-- API: `GET /health`, `GET /areas`, `GET /routines`, `POST /sessions`
-- 서버 실패 시 내장 루틴, 경기 10분 전 로컬 알림(선택)
+- 화면 4개: ① 홈 → ② 컨디션 체크 → ③ 루틴 진행 → ④ 완료, 그리고 홈에서 여는 지난 기록 화면
+- API: `GET /health`, `GET /areas`, `GET /routines`, `POST /sessions`, `GET /sessions`
+- 서버 실패 시 내장 루틴, 경기 10분 전 로컬 알림
 
 만들지 않는 것 (요청받기 전에는 제안도 하지 않는다):
-- `GET /sessions`, 기록 보기 화면
 - 로그인·회원가입, 기록 로컬 임시 저장·재시도
 - 서버 푸시 알림, iOS 전용 작업
 
@@ -40,6 +39,7 @@ Flutter(Android 실기기) + FastAPI. **12/11 시연이 마감**이라 범위를
 | GET | `/areas` | `{"areas": [{id, name}]}` 6개 |
 | GET | `/routines?stiff=a,b&pain=c` | `{total_seconds, steps[], notices[]}`, 알 수 없는 부위 400 |
 | POST | `/sessions` | 헤더 `X-Device-Id` 필수, 바디 `match_time?, stiff, pain, total_seconds, completed_at` → 201 `{id}` |
+| GET | `/sessions?limit=30` | 헤더 `X-Device-Id` 필수, 그 기기의 기록만 최근 순 → `{"sessions": [{id, match_time, stiff, pain, total_seconds, completed_at}]}` |
 
 부위 ID: `ankle` 발목, `knee` 무릎, `thigh` 허벅지, `calf` 종아리, `waist` 허리, `shoulder` 어깨.
 루틴 조합 규칙은 [ARCHITECTURE.md](ARCHITECTURE.md#루틴-조합-규칙-서버앱-공통)에 있고 서버와 앱이 똑같이 구현한다.
