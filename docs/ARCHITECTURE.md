@@ -24,6 +24,9 @@
 | 라우팅 | `go_router` | 선언형 라우팅, 화면 4개 경로 관리 |
 | 기기 ID | `shared_preferences` + `uuid` | 처음 실행 때 만든 ID를 저장해 재사용 |
 | 알림 | `flutter_local_notifications` + `timezone` | 경기 10분 전 로컬 예약 (선택 기능) |
+| 화면 꺼짐 방지 | `wakelock_plus` | 루틴 진행 화면에서만 켬 (`ScreenAwake`로 감싸 테스트에서 가짜로 교체) |
+| 한국어 UI | `flutter_localizations` (SDK) | 시간 선택기 등 기본 위젯 한국어 |
+| 테스트 | `fake_async` (dev) | 타이머 단위 테스트 |
 
 새 패키지는 위 목록 밖이면 추가 전에 이유를 남긴다.
 
@@ -46,8 +49,12 @@ lib/
       exercise_data.dart     assets JSON 로드
       routine_builder.dart   서버 routine.py와 같은 규칙의 오프라인 계산
     device/device_id.dart
+    device/screen_awake.dart 화면 꺼짐 방지
     notifications/match_alarm.dart
     constants/texts.dart     안전 문구 등 고정 문구
+    theme/app_theme.dart     디자인 색상, 테마
+    providers.dart           앱 전역 Provider
+    format.dart              시간 표시, 한국어 조사
     widgets/                 SafetyNotice 등 공통 위젯
   features/
     home/                    ① 홈
@@ -78,7 +85,10 @@ lib/
 | `conditionProvider` | `Notifier<Map<String, Condition>>` | 부위별 상태 (기본 ok) |
 | `routineProvider` | `FutureProvider<RoutineResult>` | 서버 루틴, 실패 시 내장 루틴. `isOffline` 포함 |
 | `routinePlayerProvider` | `Notifier<PlayerState>` | 현재 동작, 남은 초, 일시정지, 경과 시간 |
-| `apiProvider`, `deviceIdProvider` | `Provider` | 의존성 주입 (테스트에서 override) |
+| `completedWorkoutProvider` | `Notifier<CompletedWorkout?>` | 완료 화면에 넘길 요약 (경과 시간, 동작 수, 컨디션) |
+| `sessionSaveProvider` | `FutureProvider` | `POST /sessions`. Riverpod 3 자동 재시도를 끈다 |
+| `exerciseDataProvider`, `deviceIdProvider` | `Provider` | `main()`에서 미리 불러와 override |
+| `apiProvider` | `Provider` | 의존성 주입 (테스트에서 override) |
 
 ### 루틴 불러오기 (F-03, F-07)
 
@@ -92,6 +102,7 @@ lib/
 - 이전/다음 버튼, 일시정지/재개. 일시정지 중에는 준비 카운트도 멈춘다.
 - 마지막 동작이 끝나면 `/complete`로 이동하고 실제 경과 시간을 넘긴다.
 - 화면에 항상 "하다가 아프면 바로 멈추세요"를 표시한다.
+- 루틴 화면이 떠 있는 동안 화면 꺼짐 방지를 켜고, 화면을 벗어나면 끈다.
 
 ### 완료 기록 (F-06)
 
