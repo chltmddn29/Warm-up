@@ -1,0 +1,454 @@
+{
+  "_comment": "서버 routine.py와 앱 routine_builder.dart가 함께 검증하는 케이스. 규칙을 바꾸면 기대값을 고친다.",
+  "cases": [
+    {
+      "name": "기본",
+      "stiff": [],
+      "pain": [],
+      "expected": {
+        "total_seconds": 300,
+        "steps": [
+          [
+            "jog",
+            45
+          ],
+          [
+            "wrist_ankle_circle",
+            35
+          ],
+          [
+            "neck_tilt_turn",
+            30
+          ],
+          [
+            "shoulder_roll",
+            30
+          ],
+          [
+            "waist_circle",
+            30
+          ],
+          [
+            "leg_swing",
+            50
+          ],
+          [
+            "squat",
+            40
+          ],
+          [
+            "heel_raise",
+            40
+          ]
+        ],
+        "notices": []
+      }
+    },
+    {
+      "name": "발목·무릎 뻐근",
+      "stiff": [
+        "ankle",
+        "knee"
+      ],
+      "pain": [],
+      "expected": {
+        "total_seconds": 340,
+        "steps": [
+          [
+            "jog",
+            35
+          ],
+          [
+            "wrist_ankle_circle",
+            25
+          ],
+          [
+            "neck_tilt_turn",
+            20
+          ],
+          [
+            "shoulder_roll",
+            20
+          ],
+          [
+            "waist_circle",
+            20
+          ],
+          [
+            "leg_swing",
+            40
+          ],
+          [
+            "squat",
+            30
+          ],
+          [
+            "heel_raise",
+            30
+          ],
+          [
+            "ankle_pull_push",
+            30
+          ],
+          [
+            "single_leg_balance",
+            30
+          ],
+          [
+            "knee_circle",
+            30
+          ],
+          [
+            "knee_lift_march",
+            30
+          ]
+        ],
+        "notices": []
+      }
+    },
+    {
+      "name": "허리 통증",
+      "stiff": [],
+      "pain": [
+        "waist"
+      ],
+      "expected": {
+        "total_seconds": 270,
+        "steps": [
+          [
+            "jog",
+            45
+          ],
+          [
+            "wrist_ankle_circle",
+            35
+          ],
+          [
+            "neck_tilt_turn",
+            30
+          ],
+          [
+            "shoulder_roll",
+            30
+          ],
+          [
+            "leg_swing",
+            50
+          ],
+          [
+            "squat",
+            40
+          ],
+          [
+            "heel_raise",
+            40
+          ]
+        ],
+        "notices": [
+          "waist"
+        ]
+      }
+    },
+    {
+      "name": "같은 부위면 통증 우선",
+      "stiff": [
+        "knee"
+      ],
+      "pain": [
+        "knee"
+      ],
+      "expected": {
+        "total_seconds": 215,
+        "steps": [
+          [
+            "wrist_ankle_circle",
+            35
+          ],
+          [
+            "neck_tilt_turn",
+            30
+          ],
+          [
+            "shoulder_roll",
+            30
+          ],
+          [
+            "waist_circle",
+            30
+          ],
+          [
+            "leg_swing",
+            50
+          ],
+          [
+            "heel_raise",
+            40
+          ]
+        ],
+        "notices": [
+          "knee"
+        ]
+      }
+    },
+    {
+      "name": "보강이 통증 부위를 쓰면 제외",
+      "stiff": [
+        "calf"
+      ],
+      "pain": [
+        "ankle"
+      ],
+      "expected": {
+        "total_seconds": 210,
+        "steps": [
+          [
+            "neck_tilt_turn",
+            30
+          ],
+          [
+            "shoulder_roll",
+            30
+          ],
+          [
+            "waist_circle",
+            30
+          ],
+          [
+            "leg_swing",
+            50
+          ],
+          [
+            "squat",
+            40
+          ],
+          [
+            "calf_stretch",
+            30
+          ]
+        ],
+        "notices": [
+          "ankle"
+        ]
+      }
+    },
+    {
+      "name": "시연 조합",
+      "stiff": [
+        "ankle"
+      ],
+      "pain": [
+        "waist"
+      ],
+      "expected": {
+        "total_seconds": 330,
+        "steps": [
+          [
+            "jog",
+            45
+          ],
+          [
+            "wrist_ankle_circle",
+            35
+          ],
+          [
+            "neck_tilt_turn",
+            30
+          ],
+          [
+            "shoulder_roll",
+            30
+          ],
+          [
+            "leg_swing",
+            50
+          ],
+          [
+            "squat",
+            40
+          ],
+          [
+            "heel_raise",
+            40
+          ],
+          [
+            "ankle_pull_push",
+            30
+          ],
+          [
+            "single_leg_balance",
+            30
+          ]
+        ],
+        "notices": [
+          "waist"
+        ]
+      }
+    },
+    {
+      "name": "6부위 모두 뻐근",
+      "stiff": [
+        "ankle",
+        "knee",
+        "thigh",
+        "calf",
+        "waist",
+        "shoulder"
+      ],
+      "pain": [],
+      "expected": {
+        "total_seconds": 355,
+        "steps": [
+          [
+            "jog",
+            25
+          ],
+          [
+            "wrist_ankle_circle",
+            20
+          ],
+          [
+            "neck_tilt_turn",
+            20
+          ],
+          [
+            "shoulder_roll",
+            20
+          ],
+          [
+            "waist_circle",
+            20
+          ],
+          [
+            "leg_swing",
+            30
+          ],
+          [
+            "squat",
+            20
+          ],
+          [
+            "heel_raise",
+            20
+          ],
+          [
+            "ankle_pull_push",
+            30
+          ],
+          [
+            "knee_circle",
+            30
+          ],
+          [
+            "quad_stretch",
+            30
+          ],
+          [
+            "calf_stretch",
+            30
+          ],
+          [
+            "side_reach",
+            30
+          ],
+          [
+            "cross_arm_pull",
+            30
+          ]
+        ],
+        "notices": []
+      }
+    },
+    {
+      "name": "모두 통증",
+      "stiff": [],
+      "pain": [
+        "ankle",
+        "knee",
+        "thigh",
+        "calf",
+        "waist",
+        "shoulder"
+      ],
+      "expected": {
+        "total_seconds": 30,
+        "steps": [
+          [
+            "neck_tilt_turn",
+            30
+          ]
+        ],
+        "notices": [
+          "ankle",
+          "knee",
+          "thigh",
+          "calf",
+          "waist",
+          "shoulder"
+        ]
+      }
+    },
+    {
+      "name": "뻐근 3 + 통증 1",
+      "stiff": [
+        "thigh",
+        "calf",
+        "shoulder"
+      ],
+      "pain": [
+        "knee"
+      ],
+      "expected": {
+        "total_seconds": 335,
+        "steps": [
+          [
+            "wrist_ankle_circle",
+            30
+          ],
+          [
+            "neck_tilt_turn",
+            25
+          ],
+          [
+            "shoulder_roll",
+            25
+          ],
+          [
+            "waist_circle",
+            25
+          ],
+          [
+            "leg_swing",
+            45
+          ],
+          [
+            "heel_raise",
+            35
+          ],
+          [
+            "hamstring_reach",
+            30
+          ],
+          [
+            "calf_stretch",
+            30
+          ],
+          [
+            "toe_heel_walk",
+            30
+          ],
+          [
+            "cross_arm_pull",
+            30
+          ],
+          [
+            "arm_circle",
+            30
+          ]
+        ],
+        "notices": [
+          "knee"
+        ]
+      }
+    }
+  ]
+}

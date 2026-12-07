@@ -166,3 +166,23 @@ def test_routine_demo_combo(client):
     types = [s["type"] for s in body["steps"]]
     assert types.count("common") == 7 and types.count("area") == 2
     assert body["total_seconds"] == 330
+
+
+# ---------- 서버·앱 공통 케이스 (test/fixtures/routine_cases.json) ----------
+
+ROUTINE_CASES = json.loads(
+    (REPO_ROOT / "test" / "fixtures" / "routine_cases.json").read_text("utf-8")
+)["cases"]
+
+
+@pytest.mark.parametrize("case", ROUTINE_CASES, ids=[c["name"] for c in ROUTINE_CASES])
+def test_routine_matches_shared_fixture(client, case):
+    params = {}
+    if case["stiff"]:
+        params["stiff"] = ",".join(case["stiff"])
+    if case["pain"]:
+        params["pain"] = ",".join(case["pain"])
+    body = client.get("/routines", params=params).json()
+    assert body["total_seconds"] == case["expected"]["total_seconds"]
+    assert [[s["id"], s["seconds"]] for s in body["steps"]] == case["expected"]["steps"]
+    assert [n["area"] for n in body["notices"]] == case["expected"]["notices"]
