@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 루틴 API 통신 (release 포함) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="warm_up"
+        android:label="워밍업"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
