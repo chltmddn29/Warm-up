@@ -1,0 +1,59 @@
+# 시연 흐름: 홈 → 발목 뻐근 + 허리 아파요 → 루틴 → 완료 (서버 켜짐 필요)
+appId: com.example.warm_up
+name: 시연 흐름
+tags:
+  - demo
+---
+- launchApp:
+    clearState: true
+- assertVisible: "경기 전 준비 루틴이며 의료 조언이 아니에요."
+- tapOn: "워밍업 시작"
+
+# ② 컨디션 체크
+- assertVisible: "하다가 아프면 바로 멈추세요."
+- tapOn: "발목 뻐근해요"
+- tapOn: "허리 아파요"
+- assertVisible: "허리는 무리하지 말고 전문가와 상담하세요.*"
+- tapOn: "루틴 만들기"
+
+# ③ 루틴 진행 (서버 루틴: 공통 7 + 발목 보강 2)
+- extendedWaitUntil:
+    visible: "제자리 가볍게 뛰기"
+    timeout: 8000
+- assertVisible: "1 / 9"
+- assertVisible: "허리를 쓰는 동작은 오늘 건너뛰었어요."
+- assertNotVisible: "오프라인 기본 루틴으로 진행해요"
+- assertVisible: "하다가 아프면 바로 멈추세요."
+# 타이머가 흐르는지
+- extendedWaitUntil:
+    notVisible: "0:45"
+    timeout: 4000
+- tapOn: "일시정지"
+- assertVisible: "계속"
+- tapOn: "계속"
+- tapOn: "다음"
+- assertVisible: "2 / 9"
+- assertVisible: "손목·발목 돌리기"
+- tapOn: "이전"
+- assertVisible: "1 / 9"
+# 발목 보강까지 넘기기
+- repeat:
+    times: 7
+    commands:
+      - tapOn: "다음"
+- assertVisible: "8 / 9"
+- assertVisible: "발목 보강"
+- tapOn: "다음"
+- assertVisible: "마지막 동작이에요"
+- tapOn: "완료"
+
+# ④ 완료
+- extendedWaitUntil:
+    visible: "기록을 저장했어요"
+    timeout: 8000
+- assertVisible: "워밍업 완료"
+- assertVisible: "9개"
+- assertVisible: "허리는 무리하지 말고 전문가와 상담하세요.*"
+- assertVisible: "경기 전 준비 루틴이며 의료 조언이 아니에요."
+- tapOn: "홈으로"
+- assertVisible: "워밍업 시작"
