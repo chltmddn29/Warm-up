@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# FastAPI server
+server/.venv/
+server/**/__pycache__/
+server/.pytest_cache/
+server/*.db

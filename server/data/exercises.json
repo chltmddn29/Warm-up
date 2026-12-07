@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "rules": {
+    "max_total_seconds": 360,
+    "min_common_seconds": 20,
+    "area_steps_per_stiff_area": 2
+  },
+  "pain_notice": "통증이 있는 부위는 무리하지 말고 전문가와 상담하세요. 이 부위를 쓰는 동작은 오늘 건너뛰었어요.",
+  "areas": [
+    { "id": "ankle", "name": "발목" },
+    { "id": "knee", "name": "무릎" },
+    { "id": "thigh", "name": "허벅지" },
+    { "id": "calf", "name": "종아리" },
+    { "id": "waist", "name": "허리" },
+    { "id": "shoulder", "name": "어깨" }
+  ],
+  "steps": [
+    {
+      "id": "jog",
+      "name": "제자리 가볍게 뛰기",
+      "seconds": 45,
+      "description": "제자리에서 뒤꿈치를 살짝 든 채 가볍게 뛰어요. 팔도 자연스럽게 흔들고, 숨이 조금 찰 정도까지만 해요.",
+      "caution": "발 앞쪽으로 부드럽게 착지하고, 바닥을 쿵쿵 구르지 마세요.",
+      "type": "common",
+      "area": null,
+      "uses": ["ankle", "knee", "calf"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "wrist_ankle_circle",
+      "name": "손목·발목 돌리기",
+      "seconds": 35,
+      "description": "깍지를 끼고 손목을 원을 그리듯 돌려요. 이어서 한쪽 발끝을 바닥에 대고 발목을 안쪽, 바깥쪽으로 천천히 돌린 뒤 발을 바꿔요.",
+      "caution": "균형이 흔들리면 벽이나 펜스를 잡고 해요.",
+      "type": "common",
+      "area": null,
+      "uses": ["ankle"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "neck_tilt_turn",
+      "name": "목 기울이기·돌리기",
+      "seconds": 30,
+      "description": "고개를 좌우로 천천히 기울여요. 그다음 턱을 가슴 쪽으로 당긴 채 반원을 그리듯 좌우로 돌려요.",
+      "caution": "고개를 뒤로 크게 젖히지 말고, 어지러우면 멈춰요.",
+      "type": "common",
+      "area": null,
+      "uses": [],
+      "source": "직접 작성"
+    },
+    {
+      "id": "shoulder_roll",
+      "name": "어깨 돌리기",
+      "seconds": 30,
+      "description": "양손 끝을 어깨에 올리고, 팔꿈치로 큰 원을 그리듯 앞으로 5번, 뒤로 5번 돌려요.",
+      "caution": "어깨를 귀 쪽으로 으쓱 올리지 말고 편하게 내린 채 돌려요.",
+      "type": "common",
+      "area": null,
+      "uses": ["shoulder"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "waist_circle",
+      "name": "허리 돌리기",
+      "seconds": 30,
+      "description": "발을 어깨너비로 벌리고 손을 허리에 올려요. 골반으로 큰 원을 그리듯 천천히 돌리고, 방향을 바꿔 한 번 더 해요.",
+      "caution": "상체를 크게 숙이거나 젖히지 말고 편한 범위에서만 돌려요.",
+      "type": "common",
+      "area": null,
+      "uses": ["waist"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "leg_swing",
+      "name": "다리 앞뒤 흔들기",
+      "seconds": 50,
+      "description": "벽이나 펜스를 한 손으로 잡고, 바깥쪽 다리를 앞뒤로 가볍게 흔들어요. 10번 하고 다리를 바꿔요.",
+      "caution": "작게 시작해서 점점 크게 하고, 허리가 다리를 따라 휘지 않게 해요.",
+      "type": "common",
+      "area": null,
+      "uses": ["thigh"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "squat",
+      "name": "앉았다 일어나기",
+      "seconds": 40,
+      "description": "발을 어깨너비로 벌리고, 의자에 앉듯 엉덩이를 뒤로 빼며 내려갔다가 일어나요. 천천히 10번 해요.",
+      "caution": "무릎이 안쪽으로 모이지 않게 발끝 방향과 맞춰요. 깊이 앉지 않아도 괜찮아요.",
+      "type": "common",
+      "area": null,
+      "uses": ["knee", "thigh"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "heel_raise",
+      "name": "뒤꿈치 들기",
+      "seconds": 40,
+      "description": "발을 골반너비로 두고 뒤꿈치를 천천히 들었다가 내려요. 15번 해요.",
+      "caution": "내려올 때 툭 떨어지지 않게 천천히 내려요.",
+      "type": "common",
+      "area": null,
+      "uses": ["calf", "ankle"],
+      "source": "직접 작성"
+    },
+
+    {
+      "id": "ankle_pull_push",
+      "name": "발목 당기고 밀기",
+      "seconds": 30,
+      "description": "한 발을 앞에 두고 뒤꿈치만 바닥에 댄 채, 발끝을 몸 쪽으로 당겼다가 바닥 쪽으로 밀어요. 좌우 10번씩 해요.",
+      "caution": "반동 없이 천천히, 당기는 느낌이 드는 데까지만 움직여요.",
+      "type": "area",
+      "area": "ankle",
+      "uses": ["ankle"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "single_leg_balance",
+      "name": "한 발로 서기",
+      "seconds": 30,
+      "description": "무릎을 살짝 굽힌 채 한 발로 15초 버티고, 발을 바꿔요.",
+      "caution": "흔들리면 벽이나 펜스를 가볍게 짚어요.",
+      "type": "area",
+      "area": "ankle",
+      "uses": ["ankle"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "knee_circle",
+      "name": "무릎 모아 돌리기",
+      "seconds": 30,
+      "description": "발을 모으고 무릎을 살짝 굽힌 뒤 손을 무릎 위에 올려요. 무릎으로 작은 원을 그리듯 돌리고 방향을 바꿔요.",
+      "caution": "원을 작게 그리고, 무릎에 체중을 싣지 마세요.",
+      "type": "area",
+      "area": "knee",
+      "uses": ["knee"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "knee_lift_march",
+      "name": "제자리 무릎 들며 걷기",
+      "seconds": 30,
+      "description": "제자리에서 걷듯이 무릎을 골반 높이까지 천천히 번갈아 들어요.",
+      "caution": "상체를 세운 채 하고, 무릎을 억지로 높이 올리지 않아요.",
+      "type": "area",
+      "area": "knee",
+      "uses": ["knee"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "quad_stretch",
+      "name": "허벅지 앞 늘리기",
+      "seconds": 30,
+      "description": "한 손으로 벽을 짚고, 반대 손으로 같은 쪽 발등을 잡아 엉덩이 쪽으로 당겨요. 15초씩 좌우로 해요.",
+      "caution": "허리가 젖혀지지 않게 배에 살짝 힘을 줘요.",
+      "type": "area",
+      "area": "thigh",
+      "uses": ["thigh", "knee"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "hamstring_reach",
+      "name": "허벅지 뒤 늘리기",
+      "seconds": 30,
+      "description": "한 발을 앞으로 내밀어 뒤꿈치만 대고, 엉덩이를 뒤로 빼며 상체를 살짝 숙여요. 15초씩 좌우로 해요.",
+      "caution": "등을 둥글게 말지 말고, 당기는 느낌이 드는 데까지만 숙여요.",
+      "type": "area",
+      "area": "thigh",
+      "uses": ["thigh"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "calf_stretch",
+      "name": "종아리 늘리기",
+      "seconds": 30,
+      "description": "벽을 짚고 한 다리를 뒤로 뻗어 뒤꿈치를 바닥에 붙인 채 앞무릎을 굽혀요. 15초씩 좌우로 해요.",
+      "caution": "뒤꿈치가 뜨지 않게 하고, 반동을 주지 마세요.",
+      "type": "area",
+      "area": "calf",
+      "uses": ["calf"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "toe_heel_walk",
+      "name": "발끝·뒤꿈치 걷기",
+      "seconds": 30,
+      "description": "발끝으로 5걸음, 뒤꿈치로 5걸음 걷기를 번갈아 반복해요.",
+      "caution": "보폭을 작게 하고, 균형이 흔들리면 속도를 줄여요.",
+      "type": "area",
+      "area": "calf",
+      "uses": ["calf", "ankle"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "side_reach",
+      "name": "옆구리 늘리기",
+      "seconds": 30,
+      "description": "한 팔을 머리 위로 올려 반대쪽으로 천천히 기울여요. 좌우 번갈아 5번씩 해요.",
+      "caution": "상체가 앞으로 숙여지지 않게 옆으로만 기울여요.",
+      "type": "area",
+      "area": "waist",
+      "uses": ["waist"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "standing_twist",
+      "name": "선 채로 상체 비틀기",
+      "seconds": 30,
+      "description": "팔을 가슴 앞에 모으고 골반은 정면에 둔 채, 상체만 좌우로 천천히 돌려요.",
+      "caution": "세게 휙 돌리지 말고 편한 범위에서만 돌려요.",
+      "type": "area",
+      "area": "waist",
+      "uses": ["waist"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "cross_arm_pull",
+      "name": "팔 가로질러 당기기",
+      "seconds": 30,
+      "description": "한 팔을 가슴 앞으로 뻗고, 반대 팔로 감싸 몸 쪽으로 당겨요. 15초씩 좌우로 해요.",
+      "caution": "어깨가 올라가지 않게 내린 채로 당겨요.",
+      "type": "area",
+      "area": "shoulder",
+      "uses": ["shoulder"],
+      "source": "직접 작성"
+    },
+    {
+      "id": "arm_circle",
+      "name": "팔 크게 돌리기",
+      "seconds": 30,
+      "description": "팔을 쭉 펴고 앞으로 크게 원을 그리며 5번, 뒤로 5번 돌려요.",
+      "caution": "작은 원부터 시작해서 점점 크게 돌려요.",
+      "type": "area",
+      "area": "shoulder",
+      "uses": ["shoulder"],
+      "source": "직접 작성"
+    }
+  ]
+}
