@@ -31,4 +31,13 @@ class WarmupApi {
     );
     return res.data!['id'] as int;
   }
+
+  /// 이 기기의 완료 기록 (최근 순).
+  Future<List<SessionRecord>> getSessions() async {
+    final res = await _dio.get<Map<String, dynamic>>('/sessions');
+    return [
+      for (final s in res.data!['sessions'] as List)
+        SessionRecord.fromJson(s as Map<String, dynamic>),
+    ];
+  }
 }

@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warm_up/app.dart';
 import 'package:warm_up/core/api/warmup_api.dart';
 import 'package:warm_up/core/device/screen_awake.dart';
 import 'package:warm_up/core/models/routine.dart';
 import 'package:warm_up/core/models/session.dart';
+import 'package:warm_up/core/notifications/match_alarm.dart';
 import 'package:warm_up/core/providers.dart';
 import 'package:warm_up/core/routine/exercise_data.dart';
 import 'package:warm_up/core/routine/routine_builder.dart';
@@ -41,11 +43,29 @@ class FakeWarmupApi implements WarmupApi {
     return buildRoutine(data, stiff: stiff, pain: pain);
   }
 
+  bool failHistory = false;
+
   @override
   Future<int> postSession(SessionRequest request) async {
     if (failSession) throw Exception('저장 실패');
     savedSessions.add(request);
     return savedSessions.length;
+  }
+
+  @override
+  Future<List<SessionRecord>> getSessions() async {
+    if (failHistory) throw Exception('조회 실패');
+    return [
+      for (final (i, s) in savedSessions.indexed.toList().reversed)
+        SessionRecord(
+          id: i + 1,
+          matchTime: s.matchTime,
+          stiff: s.stiff,
+          pain: s.pain,
+          totalSeconds: s.totalSeconds,
+          completedAt: s.completedAt,
+        ),
+    ];
   }
 }
 
@@ -60,14 +80,48 @@ class FakeScreenAwake implements ScreenAwake {
   Future<void> disable() async => enabled = false;
 }
 
+/// 알림 예약을 기록만 하는 가짜.
+class FakeMatchAlarm implements MatchAlarm {
+  FakeMatchAlarm({this.grantPermission = true});
+
+  bool grantPermission;
+  DateTime? scheduledAt;
+  int permissionRequests = 0;
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return grantPermission;
+  }
+
+  @override
+  Future<void> schedule(DateTime at) async => scheduledAt = at;
+
+  @override
+  Future<void> cancel() async => scheduledAt = null;
+}
+
+/// 저장소 초기값을 넣은 SharedPreferences.
+Future<SharedPreferences> testPrefs([Map<String, Object> values = const {}]) {
+  SharedPreferences.setMockInitialValues(values);
+  return SharedPreferences.getInstance();
+}
+
 List<Override> testOverrides(
   ExerciseData data,
   FakeWarmupApi api, {
+  required SharedPreferences prefs,
   FakeScreenAwake? screenAwake,
+  FakeMatchAlarm? matchAlarm,
 }) => [
   exerciseDataProvider.overrideWithValue(data),
   deviceIdProvider.overrideWithValue('test-device'),
   apiProvider.overrideWithValue(api),
+  sharedPreferencesProvider.overrideWithValue(prefs),
+  matchAlarmProvider.overrideWithValue(matchAlarm ?? FakeMatchAlarm()),
   screenAwakeProvider.overrideWithValue(screenAwake ?? FakeScreenAwake()),
 ];
 
@@ -77,13 +131,22 @@ Future<void> pumpApp(
   required FakeWarmupApi api,
   String initialLocation = '/',
   FakeScreenAwake? screenAwake,
+  FakeMatchAlarm? matchAlarm,
+  Map<String, Object> prefs = const {},
 }) async {
+  final sharedPrefs = await testPrefs(prefs);
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: testOverrides(api.data, api, screenAwake: screenAwake),
+      overrides: testOverrides(
+        api.data,
+        api,
+        prefs: sharedPrefs,
+        screenAwake: screenAwake,
+        matchAlarm: matchAlarm,
+      ),
       child: WarmupApp(initialLocation: initialLocation),
     ),
   );

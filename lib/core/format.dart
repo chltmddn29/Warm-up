@@ -28,3 +28,9 @@ String topicParticle(String word) {
 
 /// 한글 이름 뒤 "을/를" 선택.
 String objectParticle(String word) => topicParticle(word) == '은' ? '을' : '를';
+
+const _weekdays = ['월', '화', '수', '목', '금', '토', '일'];
+
+/// "12월 7일 (월) 17:21".
+String formatDateTime(DateTime t) =>
+    '${t.month}월 ${t.day}일 (${_weekdays[t.weekday - 1]}) ${formatTime(t)}';

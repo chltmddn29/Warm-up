@@ -51,9 +51,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (picked != null) ref.read(matchTimeProvider.notifier).setTime(picked);
   }
 
+  Future<void> _toggleAlarm(bool enabled) async {
+    final result = await ref
+        .read(alarmEnabledProvider.notifier)
+        .setEnabled(enabled);
+    final message = switch (result) {
+      AlarmResult.needMatchTime => '경기 시간을 먼저 정해 주세요.',
+      AlarmResult.tooLate => '경기 10분 전이 이미 지났어요.',
+      AlarmResult.permissionDenied => '알림 권한이 없어 알림을 보낼 수 없어요.',
+      AlarmResult.failed => '알림을 예약하지 못했어요.',
+      AlarmResult.scheduled || AlarmResult.turnedOff => null,
+    };
+    if (message != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final matchTime = ref.watch(matchTimeProvider);
+    final alarmEnabled = ref.watch(alarmEnabledProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -69,7 +87,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _MatchTime(matchTime: matchTime),
+                      _MatchTime(
+                        matchTime: matchTime,
+                        alarmEnabled: alarmEnabled,
+                      ),
                       const SizedBox(height: 16),
                       OutlinedButton(
                         key: const Key('home_pick_time'),
@@ -79,14 +100,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 40),
-                      const InfoTable(
+                      InfoTable(
                         children: [
-                          InfoRow(label: '소요 시간', value: Text('약 5분')),
-                          InfoRow(
+                          _AlarmRow(
+                            enabled: alarmEnabled,
+                            onChanged: _toggleAlarm,
+                          ),
+                          const InfoRow(label: '소요 시간', value: Text('약 5분')),
+                          const InfoRow(
                             label: '구성',
                             value: Text('전신 8동작 + 불편 부위 보강'),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        key: const Key('home_history'),
+                        onPressed: () => context.push('/history'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.text,
+                          minimumSize: const Size(44, 44),
+                          padding: EdgeInsets.zero,
+                        ),
+                        child: const Text(
+                          '지난 워밍업 기록 보기 →',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -129,10 +171,58 @@ class _Header extends StatelessWidget {
   }
 }
 
+class _AlarmRow extends StatelessWidget {
+  const _AlarmRow({required this.enabled, required this.onChanged});
+
+  final bool enabled;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    // 줄 어디를 눌러도 켜고 끌 수 있게 한다.
+    return MergeSemantics(
+      child: InkWell(
+        key: const Key('home_alarm'),
+        onTap: () => onChanged(!enabled),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: AppColors.divider)),
+          ),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '10분 전 알림',
+                  style: TextStyle(fontSize: 15, color: AppColors.subText),
+                ),
+              ),
+              Text(
+                enabled ? '켜짐' : '꺼짐',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Switch(
+                key: const Key('home_alarm_switch'),
+                value: enabled,
+                onChanged: onChanged,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _MatchTime extends StatelessWidget {
-  const _MatchTime({required this.matchTime});
+  const _MatchTime({required this.matchTime, required this.alarmEnabled});
 
   final DateTime? matchTime;
+  final bool alarmEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -189,6 +279,12 @@ class _MatchTime extends StatelessWidget {
           _remainingText(time, now),
           style: const TextStyle(fontSize: 16, height: 1.5),
         ),
+        if (alarmEnabled)
+          Text(
+            '경기 10분 전인 ${formatTime(time.subtract(alarmLeadTime))}에 알림으로 알려드려요.',
+            key: const Key('home_alarm_text'),
+            style: const TextStyle(fontSize: 16, height: 1.5),
+          ),
       ],
     );
   }
