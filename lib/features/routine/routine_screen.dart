@@ -13,6 +13,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../complete/complete_providers.dart';
 import '../condition/condition_providers.dart';
+import 'exercise_figure.dart';
 import 'routine_providers.dart';
 
 /// ③ 루틴 진행 (F-03, F-05, F-07).
@@ -168,7 +169,30 @@ class _PlayerViewState extends ConsumerState<_PlayerView> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Center(child: _TimerRing(player: player)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 190,
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: ExerciseFigure(
+                            key: const Key('routine_figure'),
+                            exerciseId: step.id,
+                            label: '${step.name} 자세',
+                            playing:
+                                !player.paused &&
+                                player.phase == PlayerPhase.exercise,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      _TimerRing(player: player),
+                    ],
+                  ),
                   const SizedBox(height: 20),
                   Text(
                     step.description,
@@ -341,8 +365,8 @@ class _TimerRing extends StatelessWidget {
     final progress = total == 0 ? 0.0 : player.remaining / total;
 
     return SizedBox(
-      width: 216,
-      height: 216,
+      width: 168,
+      height: 168,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -362,7 +386,7 @@ class _TimerRing extends StatelessWidget {
                     : formatClock(player.remaining),
                 key: const Key('routine_timer'),
                 style: const TextStyle(
-                  fontSize: 56,
+                  fontSize: 46,
                   fontWeight: FontWeight.w700,
                   height: 1,
                   fontFeatures: tabularFigures,

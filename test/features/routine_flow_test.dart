@@ -33,6 +33,8 @@ void main() {
     expect(find.byKey(const Key('routine_progress')), findsOneWidget);
     expect(find.text('1 / 9'), findsOneWidget);
     expect(find.text('제자리 가볍게 뛰기'), findsOneWidget);
+    expect(find.byKey(const Key('routine_figure')), findsOneWidget);
+    expect(find.text('다음: 손목·발목 돌리기'), findsOneWidget);
     expect(find.text('허리를 쓰는 동작은 오늘 건너뛰었어요.'), findsOneWidget);
     expect(find.text(AppTexts.stopIfPain), findsOneWidget);
     expect(find.text(AppTexts.offlineRoutine), findsNothing);
