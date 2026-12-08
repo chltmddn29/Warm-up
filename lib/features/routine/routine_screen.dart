@@ -198,7 +198,7 @@ class _PlayerViewState extends ConsumerState<_PlayerView> {
           ),
           const SizedBox(height: 12),
           Text(
-            player.next != null ? '다음 · ${player.next!.name}' : '마지막 동작이에요',
+            player.next != null ? '다음: ${player.next!.name}' : '마지막 동작이에요',
             style: const TextStyle(fontSize: 14, color: AppColors.subText),
           ),
           const SizedBox(height: 14),
