@@ -60,8 +60,11 @@ lib/
     home/                    ① 홈
     condition/               ② 컨디션 체크
     routine/                 ③ 루틴 진행 (타이머 컨트롤러 포함)
+                             exercise_figure.dart: 자세 캐릭터(CustomPainter), exercise_motions.dart: 동작 ID별 자세
     complete/                ④ 완료
 ```
+
+운동 자세 캐릭터는 이미지 파일 없이 코드로 그린다. 동작을 추가하면 `exercise_motions.dart`에 같은 ID의 움직임을 넣는다 (테스트가 빠진 ID를 잡는다).
 
 각 `features/<화면>/`에는 `<화면>_screen.dart`와 필요하면 `<화면>_providers.dart`(또는 `_controller.dart`)를 둔다.
 
