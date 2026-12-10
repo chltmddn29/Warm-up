@@ -6,6 +6,8 @@ tags:
 ---
 - launchApp:
     clearState: true
+- tapOn: "경기 시간 정하기"
+- tapOn: "확인"
 - tapOn: "워밍업 시작"
 - tapOn: "발목 뻐근해요"
 - tapOn: "허리 아파요"

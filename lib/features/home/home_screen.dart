@@ -51,6 +51,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (picked != null) ref.read(matchTimeProvider.notifier).setTime(picked);
   }
 
+  void _start() {
+    if (ref.read(matchTimeProvider) == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('경기 시간을 선택해 주세요.')),
+        );
+      return;
+    }
+    context.push('/condition');
+  }
+
   Future<void> _toggleAlarm(bool enabled) async {
     final result = await ref
         .read(alarmEnabledProvider.notifier)
@@ -137,7 +149,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 12),
               FilledButton(
                 key: const Key('home_start'),
-                onPressed: () => context.push('/condition'),
+                onPressed: _start,
                 child: const Text('워밍업 시작'),
               ),
               const SizedBox(height: 14),

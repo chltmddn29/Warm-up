@@ -7,6 +7,8 @@ tags:
 - launchApp:
     clearState: true
 - assertVisible: "경기 전 준비 루틴이며 의료 조언이 아니에요."
+- tapOn: "경기 시간 정하기"
+- tapOn: "확인"
 - tapOn: "워밍업 시작"
 
 # ② 컨디션 체크
