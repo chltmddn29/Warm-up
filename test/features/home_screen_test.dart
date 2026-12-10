@@ -53,7 +53,7 @@ void main() {
     expect(find.text('꺼짐'), findsOneWidget);
     await tester.tap(find.byKey(const Key('home_alarm')));
     await tester.pump();
-    expect(find.text('경기 시간을 먼저 정해 주세요.'), findsOneWidget);
+    expect(find.text('경기 시간을 선택해 주세요.'), findsOneWidget);
     expect(find.text('꺼짐'), findsOneWidget);
     expect(alarm.scheduledAt, isNull);
   });

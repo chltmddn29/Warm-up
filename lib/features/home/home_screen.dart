@@ -68,7 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         .read(alarmEnabledProvider.notifier)
         .setEnabled(enabled);
     final message = switch (result) {
-      AlarmResult.needMatchTime => '경기 시간을 먼저 정해 주세요.',
+      AlarmResult.needMatchTime => '경기 시간을 선택해 주세요.',
       AlarmResult.tooLate => '경기 10분 전이 이미 지났어요.',
       AlarmResult.permissionDenied => '알림 권한이 없어 알림을 보낼 수 없어요.',
       AlarmResult.failed => '알림을 예약하지 못했어요.',
