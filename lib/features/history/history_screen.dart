@@ -56,7 +56,10 @@ class HistoryScreen extends ConsumerWidget {
                       child: const Text('다시 시도'),
                     ),
                   ),
-                  _ => const Center(child: CircularProgressIndicator()),
+                  _ => const _Message(
+                    '기록을 불러오고 있어요.\n서버가 쉬고 있었다면 30초쯤 걸려요.',
+                    action: CircularProgressIndicator(),
+                  ),
                 },
               ),
             ],

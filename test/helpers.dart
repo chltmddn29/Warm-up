@@ -44,6 +44,10 @@ class FakeWarmupApi implements WarmupApi {
   }
 
   bool failHistory = false;
+  int wakeCalls = 0;
+
+  @override
+  Future<void> wake() async => wakeCalls++;
 
   @override
   Future<int> postSession(SessionRequest request) async {

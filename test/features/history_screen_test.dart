@@ -8,7 +8,10 @@ void main() {
   final data = loadTestExerciseData();
 
   testWidgets('홈에서 지난 기록으로 가고, 기록이 없으면 안내한다', (tester) async {
-    await pumpApp(tester, api: FakeWarmupApi(data));
+    final api = FakeWarmupApi(data);
+    await pumpApp(tester, api: api);
+    // 홈을 열면 잠든 서버를 미리 깨운다.
+    expect(api.wakeCalls, 1);
     await tester.tap(find.byKey(const Key('home_history')));
     await tester.pumpAndSettle();
 

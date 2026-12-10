@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/footnote.dart';
 import '../../core/widgets/info_row.dart';
@@ -24,6 +25,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    // 무료 서버가 잠들어 있으면 워밍업을 마칠 즈음 기록 저장이 늦어지므로 미리 깨운다.
+    unawaited(ref.read(apiProvider).wake());
     // 남은 시간 표시를 갱신한다. 분이 바뀌는 순간을 놓치지 않게 자주 다시 그린다.
     _clock = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
   }
