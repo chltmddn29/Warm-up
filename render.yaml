@@ -19,3 +19,9 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.5
+      # 기록 저장용 Neon Postgres 연결 주소. 값은 저장소에 두지 않고 대시보드에서 넣는다.
+      # DATABASE_URL은 풀링 주소(-pooler), DATABASE_URL_UNPOOLED는 직접 연결 주소.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false

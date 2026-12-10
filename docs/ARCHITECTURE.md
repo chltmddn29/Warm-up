@@ -3,7 +3,7 @@
 ## 전체 구성
 
 ```
-[Flutter 앱 (Android)] ──HTTPS/JSON──▶ [FastAPI 서버] ──▶ [SQLite]
+[Flutter 앱 (Android)] ──HTTPS/JSON──▶ [FastAPI 서버] ──▶ [Postgres(Neon) / 로컬은 SQLite]
         │                                   │
         └─ assets/data/exercises.json  ◀─복사─ server/data/exercises.json (원본)
 ```
@@ -138,7 +138,7 @@ lib/
 server/
   main.py            엔드포인트, 요청 검증
   routine.py         데이터 로드, 루틴 조합 (FastAPI와 분리된 순수 함수)
-  db.py              SQLite (WARMUP_DB_PATH로 경로 변경)
+  db.py              DATABASE_URL 있으면 Postgres, 없으면 SQLite (WARMUP_DB_PATH)
   data/exercises.json
   tests/
 ```
@@ -146,7 +146,7 @@ server/
 - 인증 없음. 기록 구분용 `X-Device-Id` 헤더만 받는다.
 - 엔드포인트와 응답 형식은 노션 "API 명세서"를 따른다. 요약은 [AGENTS.md](AGENTS.md#api) 참고.
 - 배포: Render 무료 플랜, 저장소 루트 `render.yaml`(Blueprint). 절차는 [server/README.md](../server/README.md#배포-render).
-- 무료 플랜 디스크는 재시작 때 초기화되므로 기록은 시연용으로만 본다.
+- Render 무료 플랜 디스크는 재시작 때 초기화되므로, 배포에서는 기록을 Neon 무료 Postgres에 저장한다 (`DATABASE_URL`).
 
 ## 동작 데이터 (`exercises.json`)
 

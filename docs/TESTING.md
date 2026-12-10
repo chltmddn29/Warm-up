@@ -12,6 +12,7 @@
 ## 1. 서버 pytest
 
 FastAPI `TestClient`로 실제 엔드포인트를 호출한다. DB는 테스트마다 `tmp_path`의 새 SQLite 파일 (`WARMUP_DB_PATH`).
+기록 API 테스트는 `TEST_DATABASE_URL`을 주면 Postgres로도 한 번 더 돈다 (테이블을 지우므로 배포 DB가 아닌 별도 DB를 쓴다).
 
 확인하는 것:
 - **데이터**: 앱 asset과 서버 원본 일치, 공통 8개, 부위별 보강 2개 이상, id 중복 없음, 금지 표현 없음

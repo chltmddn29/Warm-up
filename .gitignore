@@ -52,3 +52,9 @@ server/.venv/
 server/**/__pycache__/
 server/.pytest_cache/
 server/*.db
+
+# 비밀 값 (Neon 연결 주소 등)
+.env
+.env.*
+.neon
+node_modules/

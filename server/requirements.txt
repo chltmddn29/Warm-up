@@ -1,3 +1,5 @@
 # 배포(Render)와 로컬이 같은 버전을 쓰도록 고정한다. 올릴 때는 pytest 통과 후 함께 바꾼다.
 fastapi==0.165.2
 uvicorn[standard]==0.55.0
+# 배포 기록 저장(Neon Postgres). DATABASE_URL이 없으면 쓰지 않는다.
+psycopg[binary]==3.3.9

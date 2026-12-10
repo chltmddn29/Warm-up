@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,34 @@ APP_ASSET_PATH = REPO_ROOT / "assets" / "data" / "exercises.json"
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setenv("WARMUP_DB_PATH", str(tmp_path / "test.db"))
+    from main import app
+
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture(params=["sqlite", "postgres"])
+def db_client(request, tmp_path, monkeypatch):
+    """기록 API는 두 저장소에서 똑같이 동작해야 한다.
+
+    Postgres는 `TEST_DATABASE_URL`이 있을 때만 돌린다.
+    테이블을 지우므로 배포 DB 주소는 넣지 않는다.
+    """
+    if request.param == "sqlite":
+        monkeypatch.delenv("DATABASE_URL", raising=False)
+        monkeypatch.setenv("WARMUP_DB_PATH", str(tmp_path / "test.db"))
+    else:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url:
+            pytest.skip("TEST_DATABASE_URL 없음")
+        import psycopg
+
+        with psycopg.connect(url) as conn:
+            conn.execute("DROP TABLE IF EXISTS session")
+        monkeypatch.setenv("DATABASE_URL", url)
+        monkeypatch.delenv("DATABASE_URL_UNPOOLED", raising=False)
     from main import app
 
     with TestClient(app) as c:
@@ -133,33 +161,33 @@ SESSION = {
 }
 
 
-def test_create_session(client):
-    res = client.post("/sessions", json=SESSION, headers={"X-Device-Id": "device-1"})
+def test_create_session(db_client):
+    res = db_client.post("/sessions", json=SESSION, headers={"X-Device-Id": "device-1"})
     assert res.status_code == 201
     first = res.json()["id"]
-    res = client.post("/sessions", json=SESSION, headers={"X-Device-Id": "device-1"})
+    res = db_client.post("/sessions", json=SESSION, headers={"X-Device-Id": "device-1"})
     second = res.json()["id"]
     assert second == first + 1
 
 
-def test_create_session_without_match_time(client):
+def test_create_session_without_match_time(db_client):
     body = {k: v for k, v in SESSION.items() if k != "match_time"}
-    res = client.post("/sessions", json=body, headers={"X-Device-Id": "device-1"})
+    res = db_client.post("/sessions", json=body, headers={"X-Device-Id": "device-1"})
     assert res.status_code == 201
 
 
-def test_create_session_requires_device_id(client):
-    assert client.post("/sessions", json=SESSION).status_code == 422
+def test_create_session_requires_device_id(db_client):
+    assert db_client.post("/sessions", json=SESSION).status_code == 422
 
 
-def test_list_sessions_returns_own_device_newest_first(client):
+def test_list_sessions_returns_own_device_newest_first(db_client):
     me = {"X-Device-Id": "device-me"}
-    client.post("/sessions", json=SESSION, headers=me)
+    db_client.post("/sessions", json=SESSION, headers=me)
     later = {**SESSION, "stiff": [], "pain": ["waist"], "completed_at": "2026-12-12T18:55"}
-    client.post("/sessions", json=later, headers=me)
-    client.post("/sessions", json=SESSION, headers={"X-Device-Id": "someone-else"})
+    db_client.post("/sessions", json=later, headers=me)
+    db_client.post("/sessions", json=SESSION, headers={"X-Device-Id": "someone-else"})
 
-    sessions = client.get("/sessions", headers=me).json()["sessions"]
+    sessions = db_client.get("/sessions", headers=me).json()["sessions"]
     assert len(sessions) == 2
     assert sessions[0]["pain"] == ["waist"]
     assert sessions[0]["completed_at"].startswith("2026-12-12T18:55")
@@ -175,16 +203,16 @@ def test_list_sessions_returns_own_device_newest_first(client):
     }
 
 
-def test_list_sessions_empty_and_limit(client):
+def test_list_sessions_empty_and_limit(db_client):
     me = {"X-Device-Id": "device-new"}
-    assert client.get("/sessions", headers=me).json() == {"sessions": []}
+    assert db_client.get("/sessions", headers=me).json() == {"sessions": []}
     for _ in range(3):
-        client.post("/sessions", json=SESSION, headers=me)
-    assert len(client.get("/sessions", params={"limit": 2}, headers=me).json()["sessions"]) == 2
+        db_client.post("/sessions", json=SESSION, headers=me)
+    assert len(db_client.get("/sessions", params={"limit": 2}, headers=me).json()["sessions"]) == 2
 
 
-def test_list_sessions_requires_device_id(client):
-    assert client.get("/sessions").status_code == 422
+def test_list_sessions_requires_device_id(db_client):
+    assert db_client.get("/sessions").status_code == 422
 
 
 def test_create_session_validates_body(client):
