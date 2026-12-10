@@ -129,6 +129,7 @@ class Motion {
 }
 
 /// 루틴 진행 화면의 운동 자세 캐릭터. 동작마다 직접 만든 움직임을 반복한다.
+/// 좌우로 밀면 세로축을 중심으로 360도 돌려 볼 수 있고, 두 번 누르면 처음 방향으로 돌아온다.
 class ExerciseFigure extends StatefulWidget {
   const ExerciseFigure({
     super.key,
@@ -153,6 +154,12 @@ class _ExerciseFigureState extends State<ExerciseFigure>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(vsync: this);
 
+  /// 캐릭터를 돌린 각도 (라디안). 동작이 바뀌면 처음 방향으로 돌아온다.
+  double _yaw = 0;
+
+  /// 손가락을 1px 밀 때 도는 각도. 화면 폭의 절반쯤 밀면 한 바퀴 돈다.
+  static const _yawPerPixel = 0.035;
+
   Motion? get _motion => exerciseMotions[widget.exerciseId];
 
   @override
@@ -164,7 +171,9 @@ class _ExerciseFigureState extends State<ExerciseFigure>
   @override
   void didUpdateWidget(ExerciseFigure oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _sync(restart: oldWidget.exerciseId != widget.exerciseId);
+    final changed = oldWidget.exerciseId != widget.exerciseId;
+    if (changed) _yaw = 0;
+    _sync(restart: changed);
   }
 
   void _sync({required bool restart}) {
@@ -198,15 +207,39 @@ class _ExerciseFigureState extends State<ExerciseFigure>
     return Semantics(
       label: widget.label,
       image: true,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) => CustomPaint(
-          size: Size.infinite,
-          painter: FigurePainter(
-            view: motion.view,
-            pose: motion.poseAt(_controller.value),
-            wallX: motion.wallX,
-          ),
+      child: GestureDetector(
+        key: const Key('figure_rotate'),
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragUpdate: (d) =>
+            setState(() => _yaw += d.delta.dx * _yawPerPixel),
+        onDoubleTap: () => setState(() => _yaw = 0),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => CustomPaint(
+                  size: Size.infinite,
+                  painter: FigurePainter(
+                    view: motion.view,
+                    pose: motion.poseAt(_controller.value),
+                    wallX: motion.wallX,
+                    yaw: _yaw,
+                  ),
+                ),
+              ),
+            ),
+            const Positioned(
+              right: 0,
+              top: 0,
+              child: ExcludeSemantics(
+                child: Text(
+                  '↔ 밀어서 돌려 보기',
+                  style: TextStyle(fontSize: 11, color: AppColors.subText),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -214,12 +247,23 @@ class _ExerciseFigureState extends State<ExerciseFigure>
 }
 
 /// [Pose]를 그리는 캐릭터. 둥근 머리에 머리띠를 두른 초록 몸.
+///
+/// 자세는 평면(옆모습 또는 앞모습)에서 정의하고, 왼쪽·오른쪽 팔다리에 깊이(z)를 줘서
+/// [yaw]만큼 세로축(x=50)을 중심으로 돌린 모습을 그린다. z는 화면 쪽(보는 사람 쪽)이 +다.
 class FigurePainter extends CustomPainter {
-  FigurePainter({required this.view, required this.pose, this.wallX});
+  FigurePainter({
+    required this.view,
+    required this.pose,
+    this.wallX,
+    this.yaw = 0,
+  });
 
   final FigureView view;
   final Pose pose;
   final double? wallX;
+
+  /// 세로축으로 돌린 각도 (라디안). 0이면 [view] 그대로.
+  final double yaw;
 
   static const _space = Size(100, 104);
   static const _groundY = 100.0;
@@ -231,6 +275,7 @@ class FigurePainter extends CustomPainter {
   static const _shin = 20.0;
   static const _headR = 8.0;
   static const _neck = 5.0;
+  static const _axisX = 50.0;
 
   static const near = AppColors.accent;
   static final far = Color.lerp(AppColors.accent, Colors.white, 0.45)!;
@@ -240,6 +285,14 @@ class FigurePainter extends CustomPainter {
   static Offset dir(double deg) {
     final r = deg * math.pi / 180;
     return Offset(math.sin(r), math.cos(r));
+  }
+
+  /// 평면 좌표 [p]와 깊이 [z]를 돌려서 화면 좌표와 깊이(클수록 앞)를 낸다.
+  (Offset, double) _project(Offset p, double z) {
+    final c = math.cos(yaw);
+    final s = math.sin(yaw);
+    final dx = p.dx - _axisX;
+    return (Offset(_axisX + dx * c + z * s, p.dy), -dx * s + z * c);
   }
 
   @override
@@ -273,11 +326,16 @@ class FigurePainter extends CustomPainter {
     );
     final wall = wallX;
     if (wall != null) {
+      // 벽은 두께 5, 폭 28인 판. 돌리면 화면에 보이는 폭이 바뀐다.
+      final xs = [
+        for (final x in [wall, wall + 5])
+          for (final z in [-14.0, 14.0]) _project(Offset(x, 0), z).$1.dx,
+      ];
       canvas.drawRRect(
         RRect.fromLTRBR(
-          wall,
+          xs.reduce(math.min),
           10,
-          wall + 5,
+          xs.reduce(math.max),
           _groundY + 2,
           const Radius.circular(2),
         ),
@@ -293,10 +351,17 @@ class FigurePainter extends CustomPainter {
     final up = dir(180 - p.lean);
     final side = dir(90 - p.lean);
 
-    // 앞모습은 어깨·골반 폭을 넓히고, 옆모습은 겹치지 않을 만큼만 벌린다.
+    // 앞모습은 어깨·골반 폭을 평면에 두고, 옆모습은 좌우 폭을 깊이로 둔다.
     final shoulderHalf = front ? 9.0 * (1 - 0.55 * p.twist.abs()) : 1.5;
     final hipHalf = front ? 5.0 : 1.5;
     final twistShift = side * (front ? 3.0 * p.twist : 0);
+    // 깊이: 옆모습은 먼 쪽(l)이 -, 가까운 쪽(r)이 +. 앞모습은 상체를 돌린 만큼만.
+    final lShoulderZ = front ? 6.0 * p.twist : -6.0;
+    final rShoulderZ = front ? -6.0 * p.twist : 6.0;
+    final lHipZ = front ? 0.0 : -4.0;
+    final rHipZ = front ? 0.0 : 4.0;
+    // 앞모습의 발끝은 보는 사람 쪽을 향한다.
+    final toeZ = front ? 5.0 : 0.0;
 
     final neck = pelvis + up * _torsoLen + twistShift;
     final shoulderMid = pelvis + up * (_torsoLen - _shoulderDrop) + twistShift;
@@ -307,54 +372,65 @@ class FigurePainter extends CustomPainter {
     final head = neck + dir(180 - p.lean - p.head) * (_neck + _headR);
     final footLen = front ? 4.0 : 7.0;
 
-    final farPaint = _limb(front ? near : far);
-    final nearPaint = _limb(near);
+    // 깊이 순으로 그릴 부위들. 같은 깊이면 다리 → 몸통 → 머리 → 팔 순서.
+    final parts = <(double, void Function())>[];
 
-    void arm(Offset shoulder, double upper, double fore, Paint paint) {
-      final elbow = shoulder + dir(upper) * _upperArm;
-      final hand = elbow + dir(upper + fore) * _foreArm;
-      canvas.drawPath(
-        Path()
-          ..moveTo(shoulder.dx, shoulder.dy)
-          ..lineTo(elbow.dx, elbow.dy)
-          ..lineTo(hand.dx, hand.dy),
-        paint,
-      );
+    void limb(List<(Offset, double)> points, double bias) {
+      final projected = [for (final (o, z) in points) _project(o, z)];
+      final depth =
+          projected.map((e) => e.$2).reduce((a, b) => a + b) / projected.length;
+      final paint = _limb(depth < -1.5 ? far : near);
+      final path = Path()..moveTo(projected.first.$1.dx, projected.first.$1.dy);
+      for (final (o, _) in projected.skip(1)) {
+        path.lineTo(o.dx, o.dy);
+      }
+      parts.add((depth + bias, () => canvas.drawPath(path, paint)));
     }
 
-    void leg(Offset hip, double thigh, double shin, double foot, Paint paint) {
+    void arm(Offset shoulder, double z, double upper, double fore) {
+      final elbow = shoulder + dir(upper) * _upperArm;
+      final hand = elbow + dir(upper + fore) * _foreArm;
+      limb([(shoulder, z), (elbow, z), (hand, z)], 0.3);
+    }
+
+    void leg(Offset hip, double z, double thigh, double shin, double foot) {
       final knee = hip + dir(thigh) * _thigh;
       final ankle = knee + dir(thigh + shin) * _shin;
       final toe = ankle + dir(foot) * footLen;
-      canvas.drawPath(
-        Path()
-          ..moveTo(hip.dx, hip.dy)
-          ..lineTo(knee.dx, knee.dy)
-          ..lineTo(ankle.dx, ankle.dy)
-          ..lineTo(toe.dx, toe.dy),
-        paint,
-      );
+      limb([(hip, z), (knee, z), (ankle, z), (toe, z + toeZ)], -0.3);
     }
+
+    leg(lHip, lHipZ, p.lThigh, p.lShin, p.lFoot);
+    leg(rHip, rHipZ, p.rThigh, p.rShin, p.rFoot);
+    arm(lShoulder, lShoulderZ, p.lArm, p.lFore);
+    arm(rShoulder, rShoulderZ, p.rArm, p.rFore);
 
     final torsoPaint = Paint()
       ..color = near
       ..strokeWidth = 11
       ..strokeCap = StrokeCap.round;
+    parts
+      ..add((
+        0,
+        () => canvas.drawLine(
+          _project(pelvis, 0).$1,
+          _project(shoulderMid, 0).$1,
+          torsoPaint,
+        ),
+      ))
+      ..add((
+        0.1,
+        () => _paintHead(
+          canvas,
+          _project(head, 0).$1,
+          p.lean + p.head,
+          front: front,
+        ),
+      ));
 
-    if (front) {
-      leg(lHip, p.lThigh, p.lShin, p.lFoot, nearPaint);
-      leg(rHip, p.rThigh, p.rShin, p.rFoot, nearPaint);
-      canvas.drawLine(pelvis, shoulderMid, torsoPaint);
-      _paintHead(canvas, head, p.lean + p.head, front: true);
-      arm(lShoulder, p.lArm, p.lFore, nearPaint);
-      arm(rShoulder, p.rArm, p.rFore, nearPaint);
-    } else {
-      arm(lShoulder, p.lArm, p.lFore, farPaint);
-      leg(lHip, p.lThigh, p.lShin, p.lFoot, farPaint);
-      leg(rHip, p.rThigh, p.rShin, p.rFoot, nearPaint);
-      canvas.drawLine(pelvis, shoulderMid, torsoPaint);
-      _paintHead(canvas, head, p.lean + p.head, front: false);
-      arm(rShoulder, p.rArm, p.rFore, nearPaint);
+    parts.sort((a, b) => a.$1.compareTo(b.$1));
+    for (final (_, draw) in parts) {
+      draw();
     }
   }
 
@@ -365,17 +441,20 @@ class FigurePainter extends CustomPainter {
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
 
-  /// 머리, 머리띠, 눈. [tilt]만큼 기울여 그린다.
+  /// 머리, 머리띠, 눈. 평면에서 [tilt]만큼 기운 머리를 [yaw]만큼 돌려 그린다.
   void _paintHead(
     Canvas canvas,
     Offset center,
     double tilt, {
     required bool front,
   }) {
+    final c = math.cos(yaw);
+    final s = math.sin(yaw);
+    final t = tilt * math.pi / 180;
     canvas
       ..save()
       ..translate(center.dx, center.dy)
-      ..rotate(tilt * math.pi / 180);
+      ..rotate(math.atan2(math.sin(t) * c, math.cos(t)));
     canvas.drawCircle(Offset.zero, _headR, Paint()..color = near);
     canvas.drawLine(
       const Offset(-_headR + 0.6, -3.4),
@@ -385,18 +464,24 @@ class FigurePainter extends CustomPainter {
         ..strokeWidth = 2.6
         ..strokeCap = StrokeCap.butt,
     );
+    // 얼굴 방향(forward)과 옆 방향(lateral)을 (x, z)로 두고 눈 위치를 돌린다.
+    final (fx, fz) = front ? (0.0, 1.0) : (1.0, 0.0);
+    final (lx, lz) = front ? (1.0, 0.0) : (0.0, 1.0);
     final eye = Paint()..color = Colors.white;
-    if (front) {
-      canvas
-        ..drawCircle(const Offset(-3, 0.5), 1.3, eye)
-        ..drawCircle(const Offset(3, 0.5), 1.3, eye);
-    } else {
-      canvas.drawCircle(const Offset(4.2, 0.2), 1.3, eye);
+    for (final sign in const [-1.0, 1.0]) {
+      final x = fx * 4.2 + lx * 3 * sign;
+      final z = fz * 4.2 + lz * 3 * sign;
+      // 머리 뒤쪽에 있는 눈은 그리지 않는다.
+      if (-x * s + z * c <= 0.5) continue;
+      canvas.drawCircle(Offset(x * c + z * s, 0.4), 1.3, eye);
     }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(FigurePainter old) =>
-      old.pose != pose || old.view != view || old.wallX != wallX;
+      old.pose != pose ||
+      old.view != view ||
+      old.wallX != wallX ||
+      old.yaw != yaw;
 }

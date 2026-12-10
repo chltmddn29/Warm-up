@@ -68,4 +68,47 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('좌우로 밀면 캐릭터가 돌고, 두 번 누르면 처음 방향으로 돌아온다', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 140,
+            height: 190,
+            child: ExerciseFigure(
+              exerciseId: 'squat',
+              label: '앉았다 일어나기 자세',
+              playing: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    double yaw() =>
+        (tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: find.byType(ExerciseFigure),
+                        matching: find.byType(CustomPaint),
+                      ),
+                    )
+                    .painter!
+                as FigurePainter)
+            .yaw;
+
+    expect(yaw(), 0);
+    await tester.drag(
+      find.byKey(const Key('figure_rotate')),
+      const Offset(90, 0),
+    );
+    await tester.pump();
+    expect(yaw(), greaterThan(1.5));
+
+    await tester.tap(find.byKey(const Key('figure_rotate')));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.byKey(const Key('figure_rotate')));
+    await tester.pumpAndSettle();
+    expect(yaw(), 0);
+  });
 }
