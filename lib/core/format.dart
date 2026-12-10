@@ -14,6 +14,18 @@ String formatClock(int seconds) {
   return '$m:$s';
 }
 
+/// 경기까지 남은 시간 문구. 남은 초를 분으로 올림해서, 10분 30초 남았으면 "11분"이라고 한다.
+/// 경기 시간은 분 단위라 시계의 분 차이와 같아진다 (18:50에 19:00 경기면 "10분").
+String formatRemaining(DateTime time, DateTime now) {
+  final seconds = time.difference(now).inSeconds;
+  if (seconds <= 0) return '경기가 곧 시작해요.';
+  final minutes = (seconds + 59) ~/ 60;
+  final h = minutes ~/ 60;
+  final m = minutes % 60;
+  final left = h == 0 ? '$m분' : (m == 0 ? '$h시간' : '$h시간 $m분');
+  return '경기까지 $left 남았어요.';
+}
+
 /// 19:05 → "19:05".
 String formatTime(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';

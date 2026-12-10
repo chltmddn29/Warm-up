@@ -24,11 +24,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // 남은 시간 표시를 갱신한다.
-    _clock = Timer.periodic(
-      const Duration(seconds: 30),
-      (_) => setState(() {}),
-    );
+    // 남은 시간 표시를 갱신한다. 분이 바뀌는 순간을 놓치지 않게 자주 다시 그린다.
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
   }
 
   @override
@@ -276,7 +273,7 @@ class _MatchTime extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          _remainingText(time, now),
+          formatRemaining(time, now),
           style: const TextStyle(fontSize: 16, height: 1.5),
         ),
         if (alarmEnabled)
@@ -287,14 +284,5 @@ class _MatchTime extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  String _remainingText(DateTime time, DateTime now) {
-    final minutes = time.difference(now).inMinutes;
-    if (minutes <= 0) return '경기가 곧 시작해요.';
-    final h = minutes ~/ 60;
-    final m = minutes % 60;
-    final left = h == 0 ? '$m분' : (m == 0 ? '$h시간' : '$h시간 $m분');
-    return '경기까지 $left 남았어요.';
   }
 }

@@ -69,6 +69,19 @@ void main() {
     expect(formatTime(DateTime(2026, 1, 1, 9, 5)), '09:05');
   });
 
+  test('남은 시간은 분을 올림해서 시계의 분 차이와 맞춘다', () {
+    final match = DateTime(2026, 1, 1, 19);
+    String at(int h, int m, [int s = 0]) =>
+        formatRemaining(match, DateTime(2026, 1, 1, h, m, s));
+    expect(at(18, 49), '경기까지 11분 남았어요.');
+    expect(at(18, 49, 30), '경기까지 11분 남았어요.');
+    expect(at(18, 50), '경기까지 10분 남았어요.');
+    expect(at(18, 59, 59), '경기까지 1분 남았어요.');
+    expect(at(17, 0, 1), '경기까지 2시간 남았어요.');
+    expect(at(16, 50), '경기까지 2시간 10분 남았어요.');
+    expect(at(19, 0), '경기가 곧 시작해요.');
+  });
+
   test('조사 선택', () {
     expect(topicParticle('허리'), '는');
     expect(topicParticle('발목'), '은');
